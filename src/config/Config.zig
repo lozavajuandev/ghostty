@@ -3537,6 +3537,25 @@ keybind: Keybinds = .{},
 /// find false more visually appealing.
 @"macos-window-shadow": bool = true,
 
+/// Show the tabs of a window as a vertical list in a sidebar on the left
+/// side of the window instead of the native macOS tab bar. The native tab
+/// bar is hidden while this is enabled. Tabs are still native macOS tabs,
+/// so every tab keybinding keeps working.
+///
+/// Changing this only affects windows created after the change.
+///
+/// This only has an effect on macOS.
+@"macos-tab-sidebar": bool = false,
+
+/// The width in points of the tab sidebar. See `macos-tab-sidebar`.
+@"macos-tab-sidebar-width": u32 = 210,
+
+/// The accent color used for the selected tab in the tab sidebar. If
+/// unset, the foreground color is used. See `macos-tab-sidebar`.
+///
+/// Specified as either hex (`#RRGGBB` or `RRGGBB`) or a named X11 color.
+@"macos-tab-sidebar-accent": ?Color = null,
+
 /// If true, the macOS icon in the dock and app switcher will be hidden. This is
 /// mainly intended for those primarily using the quick-terminal mode.
 ///

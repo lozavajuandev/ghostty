@@ -475,6 +475,44 @@ extension Ghostty {
             )
         }
 
+        /// Reads a color config key. Returns nil if unset or unavailable.
+        private func color(forKey key: String) -> Color? {
+            guard let config = self.config else { return nil }
+            var color: ghostty_config_color_s = .init()
+            guard ghostty_config_get(config, &color, key, UInt(key.lengthOfBytes(using: .utf8))) else {
+                return nil
+            }
+            return .init(
+                red: Double(color.r) / 255,
+                green: Double(color.g) / 255,
+                blue: Double(color.b) / 255
+            )
+        }
+
+        var foregroundColor: Color {
+            color(forKey: "foreground") ?? Color(NSColor.textColor)
+        }
+
+        var macosTabSidebar: Bool {
+            guard let config = self.config else { return false }
+            var v = false
+            let key = "macos-tab-sidebar"
+            _ = ghostty_config_get(config, &v, key, UInt(key.lengthOfBytes(using: .utf8)))
+            return v
+        }
+
+        var macosTabSidebarWidth: CGFloat {
+            guard let config = self.config else { return 210 }
+            var v: UInt32 = 210
+            let key = "macos-tab-sidebar-width"
+            _ = ghostty_config_get(config, &v, key, UInt(key.lengthOfBytes(using: .utf8)))
+            return CGFloat(max(120, min(v, 600)))
+        }
+
+        var macosTabSidebarAccent: Color {
+            color(forKey: "macos-tab-sidebar-accent") ?? foregroundColor
+        }
+
         var backgroundOpacity: Double {
             guard let config = self.config else { return 1 }
             var v: Double = 1

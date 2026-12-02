@@ -46,6 +46,9 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
     /// changes in the list.
     private var tabWindowsHash: Int = 0
 
+    /// The vertical tab sidebar model, if `macos-tab-sidebar` is enabled.
+    private var tabSidebarModel: TerminalTabSidebarModel?
+
     /// The initial window presentation is deferred by one runloop turn in a few places so
     /// AppKit can settle tab/window state first. Close actions must cancel it to avoid
     /// re-showing a tab/window that was already closed.
@@ -1113,8 +1116,15 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
         }
 
         // Initialize our content view to the SwiftUI root
+        // Windows that can't have tabs (hidden titlebar) never show the sidebar.
+        let tabSidebar: TerminalTabSidebarModel? =
+            config.macosTabSidebar && window.tabbingMode != .disallowed
+            ? TerminalTabSidebarModel() : nil
+        tabSidebarModel = tabSidebar
+        (window as? TerminalWindow)?.hidesNativeTabBar = tabSidebar != nil
+
         let container = TerminalViewContainer {
-            TerminalView(ghostty: ghostty, viewModel: self, delegate: self)
+            TerminalView(ghostty: ghostty, viewModel: self, delegate: self, tabSidebar: tabSidebar)
         }
 
         // Set the initial content size on the container so that
@@ -1124,6 +1134,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
         container.initialContentSize = focusedSurface?.initialSize
 
         window.contentView = container
+        tabSidebar?.attach(to: window)
 
         // If we have a default size, we want to apply it.
         if let defaultSize {

@@ -35,6 +35,12 @@ class TerminalWindow: NSWindow {
     /// The configuration derived from the Ghostty config so we don't need to rely on references.
     private(set) var derivedConfig: DerivedConfig = .init()
 
+    /// When true the native tab bar is kept hidden because the tabs are shown
+    /// in the vertical sidebar instead (`macos-tab-sidebar`).
+    var hidesNativeTabBar: Bool = false {
+        didSet { hideNativeTabBarIfNeeded() }
+    }
+
     /// Sets up our tab context menu
     private var tabMenuObserver: NSObjectProtocol?
 
@@ -214,6 +220,7 @@ class TerminalWindow: NSWindow {
 
         // Its possible we miss the accessory titlebar call so we check again
         // whenever the window becomes main. Both of these are idempotent.
+        hideNativeTabBarIfNeeded()
         if tabBarView != nil {
             tabBarDidAppear()
         } else {
@@ -260,7 +267,16 @@ class TerminalWindow: NSWindow {
         // it. This has been verified to work on macOS 12 to 26
         if isTabBar(childViewController) {
             childViewController.identifier = Self.tabBarIdentifier
+            if hidesNativeTabBar { childViewController.isHidden = true }
             tabBarDidAppear()
+        }
+    }
+
+    /// Hides the native tab bar accessory if the tab sidebar replaces it.
+    func hideNativeTabBarIfNeeded() {
+        guard hidesNativeTabBar else { return }
+        for accessory in titlebarAccessoryViewControllers where isTabBar(accessory) {
+            accessory.isHidden = true
         }
     }
 
